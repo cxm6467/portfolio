@@ -1,0 +1,20 @@
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run build
+      - name: Check the built files
+        run: test -s build/index.html && test -s build/assets/Marasco_Resume2025.pdf && test -s build/assets/og.png
